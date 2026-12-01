@@ -1,0 +1,324 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1Wvz98i9CEGIkjdeR5SYblmuNfiGkIiCIAlaFddBM6so",
+          "mode": "list",
+          "cachedResultName": "Untitled form PPS_AI_Lead_Automation (Responses)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Wvz98i9CEGIkjdeR5SYblmuNfiGkIiCIAlaFddBM6so/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2041415281,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Wvz98i9CEGIkjdeR5SYblmuNfiGkIiCIAlaFddBM6so/edit#gid=2041415281"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5c26aa3c-2b29-4598-a3f0-94d35a36a7dd",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "dN3i22TXVSGpzWgq",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-3-flash-preview",
+          "cachedResultName": "Gemini 3 Flash Preview",
+          "cachedResultUrl": ""
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a professional customer relationship management assistant.\n\nCUSTOMER DETAILS:\n\nCustomer Name:{{ $json['Full Name '] }}\nCompany Name:{{ $json['Company Name'] }}\nInterested Service:{{ $json['  Interested Service  '] }}\n\nWrite a personalized email using the three customer values inserted above.\n\nInstructions:\n1. Greet the customer using the actual customer name.\n2. Thank them for contacting the company.\n3. Mention their actual interested service.\n4. Mention their company name naturally.\n5. Do not invent missing information.\n6. Explain that our team will review their inquiry.\n7. Use simple, professional English.\n8. Keep the email between 80 and 120 words.\n\nReturn only the email body. Do not include a subject line."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "df223cab-a66c-4424-bba5-cd4697284c3c",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "VRA70MCJgZv9H9fk",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Google Sheets Trigger').item.json['Email address'] }}",
+        "subject": "Thank you for contacting us",
+        "message": "={{ $json.content.parts[0].text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        592,
+        0
+      ],
+      "id": "be1a8f21-e69f-4749-83db-aa00e5512017",
+      "name": "Send a message",
+      "webhookId": "e9730ba6-111a-4382-9b57-5e76b62d0559",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "t7gVw9YeckDy0XEE",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1Wvz98i9CEGIkjdeR5SYblmuNfiGkIiCIAlaFddBM6so",
+          "mode": "list",
+          "cachedResultName": "Untitled form PPS_AI_Lead_Automation (Responses)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Wvz98i9CEGIkjdeR5SYblmuNfiGkIiCIAlaFddBM6so/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2041415281,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Wvz98i9CEGIkjdeR5SYblmuNfiGkIiCIAlaFddBM6so/edit#gid=2041415281"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "AI Generated Email": "={{ $('Message a model').item.json.content.parts[0].text }}",
+            "Email Status": "Sent",
+            "Follow-up Status": "Pending",
+            "Processed At": "={{$now.toISO()}}",
+            "Timestamp": "={{ $('Google Sheets Trigger').item.json.Timestamp }}"
+          },
+          "matchingColumns": [
+            "Timestamp"
+          ],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Full Name ",
+              "displayName": "Full Name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email address",
+              "displayName": "Email address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Company Name",
+              "displayName": "Company Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "  Interested Service  ",
+              "displayName": "  Interested Service  ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "  Describe Your Requirements  ",
+              "displayName": "  Describe Your Requirements  ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "  Preferred Contact Method  ",
+              "displayName": "  Preferred Contact Method  ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AI Generated Email",
+              "displayName": "AI Generated Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email Status",
+              "displayName": "Email Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Processed At",
+              "displayName": "Processed At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Follow-up Status",
+              "displayName": "Follow-up Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        816,
+        0
+      ],
+      "id": "5560e1ba-9cab-4298-9ffe-e1b1c44954ec",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6CtkJj0YSfrQnANC",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "39f71972-9ad6-44ce-b7ca-ec9f28cabea2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4942593c4a50b1dd03abbd27ec4dc62fdb29b4ad472079ce35ee3b97fb19ed7b"
+  },
+  "nodeGroups": [],
+  "id": "V7MLLID7rykAUSdG",
+  "tags": []
+}
